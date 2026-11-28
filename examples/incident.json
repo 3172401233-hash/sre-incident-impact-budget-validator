@@ -1,0 +1,46 @@
+{
+  "window": { "start": "2026-11-20T08:00:00Z", "end": "2026-11-20T10:00:00Z", "bucketMinutes": 15 },
+  "services": [
+    { "id": "postgres", "slo": { "target": 0.999 } },
+    { "id": "api", "dependsOn": ["postgres"], "slo": { "target": 0.999 } },
+    { "id": "web", "dependsOn": ["api"], "slo": { "target": 0.995 } }
+  ],
+  "customerTiers": {
+    "enterprise": { "weight": 10, "notifyThreshold": 0.005 },
+    "default": { "weight": 1, "notifyThreshold": 0.01 }
+  },
+  "traffic": [
+    { "ts": "2026-11-20T08:00:00Z", "service": "api", "tier": "enterprise", "requests": 40000 },
+    { "ts": "2026-11-20T08:00:00Z", "service": "api", "tier": "default", "requests": 60000 },
+    { "ts": "2026-11-20T08:15:00Z", "service": "api", "tier": "enterprise", "requests": 40000 },
+    { "ts": "2026-11-20T08:15:00Z", "service": "api", "tier": "default", "requests": 60000 },
+    { "ts": "2026-11-20T08:30:00Z", "service": "api", "tier": "enterprise", "requests": 40000 },
+    { "ts": "2026-11-20T08:30:00Z", "service": "api", "tier": "default", "requests": 60000 },
+    { "ts": "2026-11-20T08:45:00Z", "service": "api", "tier": "enterprise", "requests": 40000 },
+    { "ts": "2026-11-20T08:45:00Z", "service": "api", "tier": "default", "requests": 60000 },
+    { "ts": "2026-11-20T08:00:00Z", "service": "postgres", "requests": 400000 }
+  ],
+  "failures": [
+    { "ts": "2026-11-20T08:05:00Z", "service": "postgres", "requests": 12000, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:05:00Z", "service": "api", "tier": "enterprise", "requests": 3000, "retryAttempts": 9000, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:05:00Z", "service": "api", "tier": "default", "requests": 5000, "retryAttempts": 12000, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:20:00Z", "service": "api", "tier": "enterprise", "requests": 3000, "retryAttempts": 8000, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:20:00Z", "service": "api", "tier": "default", "requests": 5000, "retryAttempts": 11000, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:35:00Z", "service": "api", "tier": "enterprise", "requests": 2500, "rootCause": "rc-pg-failover" },
+    { "ts": "2026-11-20T08:35:00Z", "service": "api", "tier": "default", "requests": 4000, "rootCause": "rc-pg-failover" }
+  ],
+  "retries": [
+    { "ts": "2026-11-20T08:06:00Z", "from": "api", "to": "postgres", "attempts": 20000, "failures": 9000 }
+  ],
+  "recovery": [
+    { "ts": "2026-11-20T08:30:00Z", "rootCause": "rc-pg-failover", "fraction": 0.5 },
+    { "ts": "2026-11-20T09:00:00Z", "rootCause": "rc-pg-failover", "fraction": 1 }
+  ],
+  "history": [
+    { "service": "api", "consumedFraction": 0.35 },
+    { "service": "postgres", "consumedFraction": 0.8 }
+  ],
+  "notifications": [
+    { "ts": "2026-11-20T09:15:00Z", "tiers": ["default"], "channel": "status-page" }
+  ]
+}

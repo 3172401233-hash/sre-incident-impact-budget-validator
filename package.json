@@ -1,0 +1,13 @@
+{
+  "name": "sre-incident-impact-budget-validator",
+  "version": "1.0.0",
+  "description": "Offline incident impact and shared error-budget analyzer",
+  "type": "module",
+  "engines": {
+    "node": ">=24.16.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "analyze": "node bin/incident-impact.js"
+  }
+}
